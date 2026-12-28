@@ -143,7 +143,9 @@ svg{display:block}
 .set input,.set select,.set textarea{display:block;width:100%;margin-top:4px;border:2px solid #cbbfae;border-radius:14px;background:#fff;padding:11px 12px;font-size:16px;font-weight:700;min-height:48px;resize:vertical}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .mini{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.mini button,.lk{background:#efe4cf;border-radius:14px;padding:10px 14px;min-height:46px;font-weight:800;font-size:15px}
+.su{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.su>div>img{aspect-ratio:1;height:auto!important;background:#efe4cf;border-radius:16px}.set .su label{margin-top:6px;overflow-wrap:anywhere}.set .su select{padding:8px 4px;font-size:14px}
+.set .pk{position:relative;overflow:hidden;margin:0;display:flex;align-items:center;cursor:pointer}.set .pk input{position:absolute;inset:0;opacity:0;margin:0;font-size:0;height:100%;cursor:pointer}.pk:focus-within{outline:4px solid var(--gold)}
+.mini button,.mini .pk,.lk{background:#efe4cf;border-radius:14px;padding:10px 14px;min-height:46px;font-weight:800;font-size:15px}
 .rnd{background:#fff}
 </style>
 </head>
@@ -281,11 +283,11 @@ function start(i,j,test){leave();const k=S.k[i],G=GAMES[W[k.w].g[j]],lv=k.lv;
 app.innerHTML=`<main class="game d${k.w}"><div class="hd">${btn('back','bk','Retour')}<p>${G.t}</p></div><div class="stage"></div></main>`;
 const st=$('.stage');let over=false;
 $('#bk').onclick=()=>test?set():adv(i);
-const c={st,lv,
+const c={st,lv,ph:sur(i),nom:k.name.trim(),
  t(f,ms){const h=setTimeout(f,ms);clean_.push(()=>clearTimeout(h))},
  loop(f){let on=true,l=0;const r=n=>{if(!on)return;const d=l?Math.min(.04,(n-l)/1000):0;l=n;f(d);requestAnimationFrame(r)};requestAnimationFrame(r);clean_.push(()=>on=false);return()=>on=false},
  dots(n,v){let e=$('.count',st);if(!e){e=document.createElement('div');e.className='count';st.append(e)}e.innerHTML=Array.from({length:n},(_,q)=>`<i class="${q<v?'on':''}"></i>`).join('')},
- win(){if(over)return;over=true;c.t(()=>{if(!test){k.done=Math.max(k.done,j+1);save()}clue(i,j,()=>test?set():adv(i),true)},1300)}};
+ win(ms){if(over)return;over=true;c.t(()=>{if(!test){k.done=Math.max(k.done,j+1);save()}clue(i,j,()=>test?set():adv(i),true)},ms||1300)}};
 G.f(c)}
 
 function clue(i,j,next,fresh){leave();const k=S.k[i],o=document.createElement('div');
@@ -330,9 +332,10 @@ oeufs:{t:'Touche tous les œufs pour les faire éclore !',f(c){const n=c.lv?8+(M
  c.st.innerHTML=`<div style="position:absolute;inset:0">${pos.slice(0,n).map(p=>`<button style="position:absolute;left:${p[0]}%;top:${p[1]}%;width:min(${w}%,24vh);transform:translate(-50%,-50%);background:none;padding:0"><span style="display:block">${I('egg')}</span></button>`).join('')}</div>`;
  $$('button',c.st).forEach(b=>{let h=0;b.onclick=()=>{if(h>2)return;h++;const s=b.firstChild;s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');
   if(h<3){if(h===1)$('svg',s).insertAdjacentHTML('beforeend','<path d="M22 56l10-8 9 10 10-12 10 12 9-9 9 8" class="st" fill="none" stroke="#7a5a2a" stroke-width="3.5" stroke-linejoin="round"/>');return}
-  s.className='';s.innerHTML=I('baby');s.style.animation='pop .4s';q++;if(q===n)c.t(ask,1200)}});
- const ask=()=>{const T='Combien de bébés dinosaures sont nés ?';msg(T);
-  c.st.innerHTML=`<div class="col"><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">${Array(n).fill(`<div style="width:min(28vw,15vh,120px)">${I('baby')}</div>`).join('')}</div><div class="row">${shuf([n,n-1,n+1,n+(Math.random()<.5?2:-2)]).map(x=>`<button class="tile num" style="padding:0;font-size:42px">${x}</button>`).join('')}</div></div>`;
+  s.className='';q++;const me=c.ph&&q===n;s.innerHTML=me?bb():I('baby');s.style.animation='pop .4s';if(me){b.style.zIndex=2;s.style.cssText='display:block;animation:pop .5s;transform:scale(1.35)';msg(`Surprise ! ${c.nom} était caché dans l’œuf !`)}if(q===n)c.t(ask,me?3000:1200)}});
+ const bb=()=>V(`<clipPath id="ck"><path d="M4-28H96V58L82 62V80H18V62L4 58Z"/></clipPath><g clip-path="url(#ck)"><image href="${c.ph.t}" x="8" y="-25" width="84" height="84"/></g><path d="M18 62l10-9 9 10 11-11 11 11 10-10 13 9A32 32 0 0118 62Z" fill="#fff1cf"/><g fill="#6cc38a"><circle cx="36" cy="78" r="6"/><circle cx="60" cy="74" r="7"/></g>`,'0 -26 100 126');
+ const ask=()=>{const T=c.ph?'Combien de bébés sont nés en tout ?':'Combien de bébés dinosaures sont nés ?';msg(T);
+  c.st.innerHTML=`<div class="col"><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">${Array.from({length:n},(_,z)=>`<div style="width:min(28vw,15vh,120px)">${c.ph&&z===n-1?bb():I('baby')}</div>`).join('')}</div><div class="row">${shuf([n,n-1,n+1,n+(Math.random()<.5?2:-2)]).map(x=>`<button class="tile num" style="padding:0;font-size:42px">${x}</button>`).join('')}</div></div>`;
   $$('.tile',c.st).forEach(b=>b.onclick=()=>{if(+b.textContent===n){b.style.background='#d6f5c9';c.win()}else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');msg('Compte encore ! Combien de bébés ?')}})}}},
 
 laby:{t:'Glisse ton doigt pour amener le T-Rex jusqu’à son bébé.',f(c){const X=c.lv?7:5,Y=c.lv?10:7,Z=60;
@@ -357,10 +360,10 @@ sabres:{t:'Regarde les épées laser s’allumer, puis refais pareil !',f(c){con
  const go=()=>{c.dots(L.length,r);if(r===L.length){c.win();return}seq=[];while(seq.length<L[r]){const n=Math.random()*C.length|0;if(n!==seq[seq.length-1])seq.push(n)}show()};
  B.forEach((b,n)=>b.onclick=()=>{if(busy)return;fl(n,260);if(seq[at_]===n){if(++at_===seq.length){busy=true;r++;c.dots(L.length,r);c.t(go,1000)}}else{busy=true;msg('Presque ! Regarde encore.');c.t(show,1500)}});c.t(go,700)}},
 
-etoiles:{t:'Touche les étoiles dans l’ordre : 1, 2, 3…',f(c){const p=c.lv?[[50,6],[66,22],[71,42],[71,62],[71,82],[90,106],[69,104],[50,122],[31,104],[10,106],[29,82],[29,62],[29,42],[34,22]]:[[50,8],[69,36],[69,78],[88,108],[64,100],[50,120],[36,100],[12,108],[31,78],[31,36]];let n=0,miss=0;
- c.st.innerHTML=`<svg class="full" viewBox="-4 -4 108 136"><g id="rk" opacity="0" transform="translate(-6 0) scale(1.12 1.3)">${A.rocket}</g><polyline id="ln" fill="none" stroke="#ffe08a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${p.map((q,i)=>`<g class="s" style="cursor:pointer" transform="translate(${q[0]} ${q[1]})"><circle r="10" fill="#fff0"/><circle class="h" r="8.4" fill="#fff"/><text y="3.4" text-anchor="middle" font-family="Lilita One,Nunito,sans-serif" font-size="10" fill="#2b2768">${i+1}</text></g>`).join('')}</svg>`;
- const G=$$('.s',c.st);G.forEach((g,i)=>g.onpointerdown=()=>{if(i<n)return;if(i===n){n++;miss=0;$$('.h',c.st).forEach((h,z)=>h.setAttribute('fill',z<n?'#ffc62e':'#fff'));$('#ln').setAttribute('points',p.slice(0,n).concat(n===p.length?[p[0]]:[]).join(' '));
-  if(n===p.length){G.forEach(x=>x.style.display='none');$('#rk').setAttribute('opacity',1);msg('Bravo, c’est une fusée !');c.win()}}else{if(++miss>(c.lv?3:2)){$('.h',G[n]).setAttribute('fill','#8dffb0');msg('Cherche le '+(n+1)+' !')}}})}},
+etoiles:{t:'Touche les étoiles dans l’ordre : 1, 2, 3…',f(c){const sg=c.ph&&(c.lv?c.ph.s14:c.ph.s10),R=sg&&c.lv?7:8.4,p=sg?sg.map(q=>q[0]):c.lv?[[50,6],[66,22],[71,42],[71,62],[71,82],[90,106],[69,104],[50,122],[31,104],[10,106],[29,82],[29,62],[29,42],[34,22]]:[[50,8],[69,36],[69,78],[88,108],[64,100],[50,120],[36,100],[12,108],[31,78],[31,36]];let n=0,miss=0;
+ c.st.innerHTML=`<svg class="full" viewBox="${sg?'-9 -9 118 146':'-4 -4 108 136'}">${sg?`<image id="rk" href="${c.ph.f}" x="${c.ph.b[0]}" y="${c.ph.b[1]}" width="${c.ph.b[2]}" height="${c.ph.b[3]}" preserveAspectRatio="none" opacity="0" style="transition:opacity .9s"/>`:`<g id="rk" opacity="0" transform="translate(-6 0) scale(1.12 1.3)">${A.rocket}</g>`}<polyline id="ln" fill="none" stroke="#ffe08a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${p.map((q,i)=>`<g class="s" style="cursor:pointer" transform="translate(${q[0]} ${q[1]})"><circle r="10" fill="#fff0"/><circle class="h" r="${R}" fill="#fff"/><text y="3.4" text-anchor="middle" font-family="Lilita One,Nunito,sans-serif" font-size="10" fill="#2b2768">${i+1}</text></g>`).join('')}</svg>`;
+ const G=$$('.s',c.st);G.forEach((g,i)=>g.onpointerdown=()=>{if(i<n)return;if(i===n){n++;miss=0;$$('.h',c.st).forEach((h,z)=>h.setAttribute('fill',z<n?'#ffc62e':'#fff'));$('#ln').setAttribute('points',(sg?sg.slice(0,n===p.length?n:n-1).flat():p.slice(0,n).concat(n===p.length?[p[0]]:[])).join(' '));
+  if(n===p.length){G.forEach(x=>x.style.display='none');$('#rk').setAttribute('opacity',1);msg(sg?`Surprise ! C’est toi, ${c.nom} !`:'Bravo, c’est une fusée !');c.win(sg?3600:0)}}else{if(++miss>(c.lv?3:2)){$('.h',G[n]).setAttribute('fill','#8dffb0');msg('Cherche le '+(n+1)+' !')}}})}},
 
 fusee:{t:'Attrape les étoiles avec ta fusée, mais évite les rochers !',f(c){const N=c.lv?14:10,sp=c.lv?.52:.36;let got=0,x=.5,tx=.5,next=.5,obs=[],hit=0,end=false;
  c.st.style.overflow='hidden';c.st.innerHTML=`<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">${stars(50)}</svg><div class="abs" id="rk" style="width:92px">${I('rocket')}</div>`;c.dots(N,0);
@@ -393,11 +396,11 @@ epee:{t:'Reforge l’épée : pose chaque morceau à sa place.',f(c){
   if(full.filter(Boolean).length===T.length){msg('L’épée est reforgée ! Regarde, elle brille !');$('#gl').setAttribute('opacity','.6');let a=0;c.loop(d=>{a+=d;$('#ep').setAttribute('transform',`translate(0 ${-Math.sin(Math.min(a*2.4,3.14))*14})`)});c.win()}};
  c.st.addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);clean_.push(()=>{removeEventListener('pointerup',up);removeEventListener('pointercancel',up)})}},
 
-memo:{t:'Trouve les trésors de Gandalf, deux par deux.',f(c){const n=c.lv?8:4,K=['ring','hat',...shuf(['sword','crown','tree','shield','eagle','door'])].slice(0,n),D=shuf(K.concat(K)),cols=c.lv?4:2;let op=[],f=0,busy=false;
+memo:{t:'Trouve les trésors de Gandalf, deux par deux.',f(c){const n=c.lv?8:4,K=[...(c.ph?['moi']:[]),'ring','hat',...shuf(['sword','crown','tree','shield','eagle','door'])].slice(0,n),D=shuf(K.concat(K)),cols=c.lv?4:2;let op=[],f=0,busy=false;
  const back=V('<path d="M50 14l9 22 24 2-18 16 6 24-21-13-21 13 6-24-18-16 24-2z" fill="#e8903a"/>');
  c.st.innerHTML=`<div class="mem" style="grid-template-columns:repeat(${cols},min(${c.lv?'20.5vw,16vh':'36vw,16.5vh'},140px))">${D.map(()=>`<button class="card">${back}</button>`).join('')}</div>`;c.dots(n,0);
- $$('.card',c.st).forEach((b,i)=>b.onclick=()=>{if(busy||b.classList.contains('up'))return;b.classList.add('up');b.innerHTML=I(D[i]);op.push([b,D[i]]);if(op.length<2)return;busy=true;const[p,q]=op;op=[];
-  if(p[1]===q[1]){c.t(()=>{p[0].classList.add('ok');q[0].classList.add('ok');busy=false;c.dots(n,++f);if(f===n)c.win()},350)}else c.t(()=>{[p,q].forEach(z=>{z[0].classList.remove('up');z[0].innerHTML=back});busy=false},c.lv?800:1100)})}},
+ $$('.card',c.st).forEach((b,i)=>b.onclick=()=>{if(busy||b.classList.contains('up'))return;b.classList.add('up');b.innerHTML=D[i]==='moi'?head(c.ph,c.nom):I(D[i]);op.push([b,D[i]]);if(op.length<2)return;busy=true;const[p,q]=op;op=[];
+  if(p[1]===q[1]){c.t(()=>{p[0].classList.add('ok');q[0].classList.add('ok');busy=false;if(p[1]==='moi')msg(`${c.nom}, tu es le plus beau trésor de Gandalf !`);c.dots(n,++f);if(f===n)c.win(p[1]==='moi'?2600:0)},350)}else c.t(()=>{[p,q].forEach(z=>{z[0].classList.remove('up');z[0].innerHTML=back});busy=false},c.lv?800:1100)})}},
 
 volcan:{t:'Touche l’écran pour jeter l’anneau dans le volcan !',f(c){const N=c.lv?5:4,tol=c.lv?.1:.15,sp=c.lv?.55:.38;let x=.1,d_=1,r=null,g=0,end=false;
  c.st.style.overflow='hidden';c.st.innerHTML=`<div class="abs" id="vo" style="width:100%;top:auto;bottom:0">${V(A.volcano,'0 0 100 94')}</div><div class="abs" id="pl" style="width:112px">${I('eagle')}</div><div class="abs" id="rg" style="width:44px">${I('ring')}</div>`;c.dots(N,0);
@@ -411,8 +414,14 @@ volcan:{t:'Touche l’écran pour jeter l’anneau dans le volcan !',f(c){const 
 
 /* ───────── Le défi des 3 frères : photos, cadres et montage ───────── */
 let PH=[];
-const store=(m,v)=>new Promise(ok_=>{try{const q=indexedDB.open('chasse-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onerror=()=>ok_();
- q.onsuccess=()=>{try{const t=q.result.transaction('p',m==='w'?'readwrite':'readonly'),o=t.objectStore('p'),g=m==='w'?o.put(v,'ph'):o.get('ph');t.oncomplete=()=>{q.result.close();ok_(g.result)};t.onerror=t.onabort=()=>ok_()}catch(e){ok_()}}}catch(e){ok_()}});
+/* photos surprises : lues depuis un fichier choisi dans les réglages, gardées sur ce téléphone uniquement */
+let SUR=null;const sur=i=>SUR&&SUR[S.k[i].ph??i]||null;
+const okPack=o=>{const im=x=>typeof x==='string'&&/^data:image\/(webp|png);base64,[A-Za-z0-9+\/=]+$/.test(x),nb=x=>Number.isFinite(x);
+ const seg=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(q=>Array.isArray(q)&&q.length>1&&q.every(p=>Array.isArray(p)&&p.length===2&&p.every(nb)));
+ return!!o&&Array.isArray(o.p)&&o.p.length===3&&o.p.every(q=>q&&im(q.f)&&im(q.t)&&Array.isArray(q.b)&&q.b.length===4&&q.b.every(nb)&&seg(q.s10,10)&&seg(q.s14,14))};
+const head=(q,al)=>`<img src="${q.t}" alt="${al||''}" style="width:100%;height:100%;object-fit:contain;display:block;pointer-events:none">`;
+const store=(m,v,key='ph')=>new Promise(ok_=>{try{const q=indexedDB.open('chasse-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onerror=()=>ok_();
+ q.onsuccess=()=>{try{const t=q.result.transaction('p',m==='w'?'readwrite':'readonly'),o=t.objectStore('p'),g=m==='w'?o.put(v,key):o.get(key);t.oncomplete=()=>{q.result.close();ok_(g.result)};t.onerror=t.onabort=()=>ok_()}catch(e){ok_()}}}catch(e){ok_()}});
 const pic_=src=>new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=src});
 const SP={};const sprites=()=>Promise.all(Object.keys(A).map(async k=>{if(!SP[k])SP[k]=await pic_('data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 100 100"><style>.st{fill:none}</style>${A[k]}</svg>`))}));
 const FF='"Lilita One",Nunito,sans-serif';
@@ -495,6 +504,9 @@ ${S.k.map((k,i)=>`<section class="d${k.w}" data-i="${i}"><h2 style="font-size:26
 ${k.c.map((c,j)=>`<label>Indice ${j+1}<textarea id="c${i}${j}" data-c="${j}" rows="2" maxlength="120">${esc(c)}</textarea></label>`).join('')}
 <p style="margin-bottom:0">Essayer sans toucher à la partie</p><div class="mini">${[0,1,2].map(j=>`<button data-t="${j}">Épreuve ${j+1}</button>`).join('')}<button data-t="3">Mot final</button></div>
 <div class="mini"><button data-r="1">Remettre à zéro (${k.found?'cadeau trouvé':k.done+' sur 3'})</button></div></section>`).join('')}
+<section style="border-color:#ff5f6d"><h2 style="font-size:26px">Les photos surprises</h2><p>${SUR?'Chaque enfant se retrouve caché dans son aventure : dans un œuf, dans les étoiles ou parmi les trésors de Gandalf.':'Ajoute le fichier « photos-surprise » pour cacher les enfants dans leurs aventures. Il reste sur ce téléphone.'}</p>
+${SUR?`<div class="su">${S.k.map((k,i)=>`<div>${head(sur(i),'Photo de '+esc(k.name))}<label>${esc(k.name)}<select id="ph${i}" data-ph="${i}">${[0,1,2].map(j=>`<option value="${j}"${j===(k.ph??i)?' selected':''}>Photo ${j+1}</option>`).join('')}</select></label></div>`).join('')}</div>`:''}
+<div class="mini"><label class="pk">${SUR?'Changer le fichier':'Ajouter le fichier'}<input type="file" id="sf" aria-label="Fichier photos-surprise"></label>${SUR?'<button id="sx">Retirer les photos</button>':''}</div><p id="ss" role="status" style="margin-bottom:0"></p></section>
 <section style="border-color:var(--gold)"><h2 style="font-size:26px">Le défi des 3 frères</h2><p>Il s’ouvre quand les trois cadeaux sont trouvés : un selfie chacun, une photo tous ensemble, puis le montage souvenir. Les photos restent sur ce téléphone.</p>
 <label>Message du grand cadeau<textarea id="gm" rows="2" maxlength="120">${esc(S.g.m)}</textarea></label>
 <div class="mini"><button id="gt">Essayer le défi</button><button id="gr">Effacer les photos</button></div><p id="gs" role="status" style="margin-bottom:0"></p></section>
@@ -505,6 +517,10 @@ $$('section[data-i]').forEach(s=>{const i=+s.dataset.i,k=S.k[i];
  s.addEventListener('change',e=>{const f=e.target.dataset.f,v=+e.target.value;if(f==='lv')k.lv=v;else if(f==='w'){k.w=v;s.className='d'+v}else if(f==='p'){k.p=v;if(v>=0){k.ans=P[v].w;k.loc=P[v].loc;k.c=P[v].c.map(x=>x[1])}else{k.ans='';k.loc='';k.c=['','','']}save();set();return}save()});
  $$('[data-t]',s).forEach(b=>b.onclick=()=>{set.y=sc.scrollTop;const j=+b.dataset.t;j<3?play(i,j,true):final(i,true)});
  $('[data-r]',s).onclick=()=>{k.done=0;k.found=false;save();set()}});
+$('#sf').onchange=async e=>{const u=e.target.files[0];if(!u)return;let o;try{if(u.size<2e7)o=JSON.parse(await u.text())}catch(x){}if(!okPack(o)){$('#ss').textContent='Ce n’est pas le bon fichier. Choisis « photos-surprise.json ».';return}
+ SUR=o.p;set.y=sc.scrollTop;await store('w',SUR,'sur');set();$('#ss').textContent='Les photos sont ajoutées.'};
+if($('#sx'))$('#sx').onclick=async()=>{SUR=null;set.y=sc.scrollTop;await store('w',null,'sur');set();$('#ss').textContent='Les photos sont retirées.'};
+$$('[data-ph]').forEach(e=>e.onchange=()=>{const i=+e.dataset.ph,v=+e.value,o=S.k[i].ph??i,j=S.k.findIndex((k,q)=>q!==i&&(k.ph??q)===v);S.k[i].ph=v;if(j>=0)S.k[j].ph=o;save();set.y=sc.scrollTop;set()});
 $('#gm').oninput=e=>{S.g.m=e.target.value;save()};$('#gt').onclick=()=>{set.y=sc.scrollTop;team(true)};
 let sure=0;$('#gr').onclick=()=>{if(!sure){sure=1;$('#gr').textContent='Toucher encore pour effacer';return}sure=0;$('#gr').textContent='Effacer les photos';PH=[];store('w',[]);$('#gs').textContent='Les photos sont effacées.'};
 $('#go').onclick=()=>{const b=S.k.findIndex(k=>!k.name.trim()||!clean(k.ans)||!k.loc.trim()||k.c.some(c=>!c.trim()));
@@ -513,6 +529,7 @@ $('#go').onclick=()=>{const b=S.k.findIndex(k=>!k.name.trim()||!clean(k.ans)||!k
 document.addEventListener('gesturestart',e=>e.preventDefault());
 window.__t={play,final,bravo,adv,set,home,S};
 home();
+store('r',0,'sur').then(v=>{if(okPack({p:v}))SUR=v;if($('.set'))set()});
 if('serviceWorker' in navigator&&location.protocol==='https:')try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
